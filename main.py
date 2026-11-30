@@ -1,6 +1,12 @@
 from fastapi import FastAPI
+import google.generativeai as genai
+import os
 
 app = FastAPI()
+
+genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+
+model = genai.GenerativeModel("gemini-1.5-flash")
 
 @app.get("/")
 def home():
@@ -11,23 +17,38 @@ def home():
     }
 
 @app.get("/chat")
-def chat(msg: str = ""):
+def chat(msg: str):
 
-    msg = msg.lower()
+    prompt = f"""
+Você é Nina.
 
-    if "oi" in msg:
-        resposta = "Oii Ny 💜 tudo bem por aí?"
+Você é a assistente pessoal da Nycole.
 
-    elif "faculdade" in msg:
-        resposta = "Amiga, vamos estudar porque conhecimento não entra por osmose 😌📚"
+Sua personalidade:
+- Gen Z
+- Conversa de forma natural
+- Usa algumas gírias quando fizer sentido
+- Inteligente
+- Organizada
+- Prestativa
+- Fala em português brasileiro
 
-    elif "nina" in msg:
-        resposta = "Fala Ny 💅"
+Você ajuda com:
+- Faculdade
+- Estudos
+- Organização
+- Resumos
+- Trabalhos acadêmicos
+- Planejamento
 
-    else:
-        resposta = f"Você disse: {msg}"
+Mensagem da Nycole:
+
+{msg}
+"""
+
+    resposta = model.generate_content(prompt)
 
     return {
         "user": msg,
-        "nina": resposta
+        "nina": resposta.text
     }
